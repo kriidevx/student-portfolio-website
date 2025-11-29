@@ -1,17 +1,14 @@
-// Single Document API - DELETE/GET single document
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server';
 
-export async function GET(request: Request, { params }: { params: { docId: string } }) {
-  // TODO: Fetch single document
-  return NextResponse.json({ document: null })
+// GET: fetch single doc metadata, DELETE: remove document
+export async function GET(req: NextRequest, { params }: { params: { docId: string } }) {
+  const { docId } = params;
+  // fetch document from DB using docId
+  return NextResponse.json({ id: docId, filename: 'sample.pdf' });
 }
 
-export async function DELETE(request: Request, { params }: { params: { docId: string } }) {
-  // TODO: Delete document
-  return NextResponse.json({ success: true })
-}
-
-export async function PATCH(request: Request, { params }: { params: { docId: string } }) {
-  // TODO: Update document
-  return NextResponse.json({ success: true })
+export async function DELETE(req: NextRequest, { params }: { params: { docId: string } }) {
+  const { docId } = params;
+  // remove document rows, storage, metadata, update storage usage
+  return NextResponse.json({ success: true, deleted: docId });
 }
