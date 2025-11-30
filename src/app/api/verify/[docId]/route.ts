@@ -1,12 +1,8 @@
-// Single Document Verification Status API
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server';
 
-export async function GET(request: Request, { params }: { params: { docId: string } }) {
-  // TODO: Get verification status for document
-  return NextResponse.json({ status: 'pending' })
-}
-
-export async function POST(request: Request, { params }: { params: { docId: string } }) {
-  // TODO: Approve/reject verification
-  return NextResponse.json({ success: true })
+// GET: get verification status/history for a doc
+export async function GET(req: NextRequest, { params }: { params: { docId: string } }) {
+  const { docId } = params;
+  // fetch verification_logs for document
+  return NextResponse.json({ document_id: docId, logs: [] });
 }
