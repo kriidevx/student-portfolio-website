@@ -1,34 +1,24 @@
-// Share Type Definitions
-export interface ShareLink {
-  id: string
-  document_id: string
-  created_by: string
-  share_code: string
-  expires_at?: string
-  access_count: number
-  max_access?: number
-  password?: string
-  permissions: SharePermissions
-  created_at: string
-}
+/**
+ * src/types/share.types.ts
+ */
 
-export interface SharePermissions {
-  can_download: boolean
-  can_view: boolean
-  can_comment: boolean
-}
+export type ShareLink = {
+  id: string;
+  document_id?: string | null;
+  owner_id: string;
+  url: string;
+  short_code?: string | null;
+  expires_at?: string | null;
+  permissions?: 'view' | 'download' | string;
+  created_at?: string | null;
+};
 
-export interface QRCode {
-  id: string
-  share_link_id: string
-  qr_data: string
-  created_at: string
-}
-
-export interface ShareRequest {
-  document_ids: string[]
-  expires_in_days?: number
-  max_access?: number
-  password?: string
-  permissions: SharePermissions
-}
+export type QRCodeRecord = {
+  id: string;
+  share_id: string;
+  qr_data?: string | null; // data URL or storage path
+  short_code?: string | null;
+  scan_count?: number | null;
+  created_at?: string | null;
+  expires_at?: string | null;
+};
