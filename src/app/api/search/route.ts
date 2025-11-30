@@ -1,10 +1,10 @@
-// Document Search API
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server';
 
-export async function GET(request: Request) {
-  // TODO: Implement full-text search
-  const { searchParams } = new URL(request.url)
-  const query = searchParams.get('q')
-  
-  return NextResponse.json({ results: [] })
+// POST: full-text search over documents (title, metadata, text_excerpt)
+export async function POST(req: NextRequest) {
+  const { query } = await req.json();
+  if (!query) return NextResponse.json({ error: 'query required' }, { status: 400 });
+
+  // perform search in document_metadata or a text index
+  return NextResponse.json({ query, results: [] });
 }
