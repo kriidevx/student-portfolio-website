@@ -1,30 +1,14 @@
-// Audit Type Definitions
-export interface AuditLog {
-  id: string
-  user_id: string
-  resource_type: string
-  resource_id: string
-  action: string
-  ip_address?: string
-  user_agent?: string
-  metadata?: Record<string, any>
-  created_at: string
-}
+/**
+ * src/types/audit.types.ts
+ */
 
-export interface AccessEvent {
-  id: string
-  share_link_id: string
-  accessor_ip: string
-  accessed_at: string
-  location?: string
-  device?: string
-}
-
-export type AuditAction = 
-  | 'view'
-  | 'download'
-  | 'upload'
-  | 'delete'
-  | 'share'
-  | 'verify'
-  | 'update'
+export type AuditLog = {
+  id: string;
+  document_id?: string | null;
+  user_id?: string | null;
+  action: 'view' | 'download' | 'share' | 'delete' | 'upload' | 'move' | 'rename' | string;
+  ip?: string | null;
+  user_agent?: string | null;
+  metadata?: Record<string, any> | null; // extra info like referer, device, etc.
+  created_at?: string | null;
+};
