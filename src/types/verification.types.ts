@@ -1,25 +1,19 @@
-// Verification Type Definitions
-export interface Verification {
-  id: string
-  document_id: string
-  verifier_id: string
-  status: 'pending' | 'approved' | 'rejected'
-  comments?: string
-  verified_at?: string
-  created_at: string
-}
+/**
+ * src/types/verification.types.ts
+ */
 
-export interface VerificationRequest {
-  document_id: string
-  verifier_email: string
-  message?: string
-}
+export type VerificationLog = {
+  id: string;
+  document_id: string;
+  verified_by?: string | null;
+  status: 'verified' | 'rejected' | 'pending' | string;
+  comment?: string | null;
+  action_at?: string | null;
+};
 
-export interface VerificationLog {
-  id: string
-  verification_id: string
-  action: string
-  performer_id: string
-  timestamp: string
-  details?: Record<string, any>
-}
+export type VerificationAction = {
+  document_id: string;
+  verifier_id: string;
+  status: 'verified' | 'rejected';
+  comment?: string | null;
+};
