@@ -132,14 +132,12 @@ export default function VerificationPage() {
                   )}
 
                   <div className="flex gap-2">
-                    {doc.file_url && (
-                      <Button variant="outline" size="sm" asChild>
-                        <a href={doc.file_url} target="_blank" rel="noopener noreferrer">
-                          <ExternalLink className="w-4 h-4 mr-2" />
-                          Open Document
-                        </a>
-                      </Button>
-                    )}
+                    <Button variant="outline" size="sm" asChild>
+                      <Link href={`/document/${doc.id}`}>
+                        <ExternalLink className="w-4 h-4 mr-2" />
+                        Open Document
+                      </Link>
+                    </Button>
                   </div>
                 </CardContent>
               </Card>
