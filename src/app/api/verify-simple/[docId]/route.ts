@@ -52,6 +52,16 @@ export async function POST(request: Request, { params }: { params: { docId: stri
         return NextResponse.json({ error: 'Failed to approve document' }, { status: 500 })
       }
 
+      // An approved document is no longer rejected.
+      try {
+        await supabase
+          .from('document_rejections')
+          .delete()
+          .eq('document_id', params.docId)
+      } catch (clearRejectionError) {
+        console.log('Could not clear prior rejection:', clearRejectionError)
+      }
+
       // Create verification record for audit trail
       try {
         const { error: verificationError } = await supabase

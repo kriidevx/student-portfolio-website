@@ -102,11 +102,11 @@ export default function VerificationPage() {
                       className={
                         doc.status === 'verified' ? 'bg-green-600' :
                         doc.status === 'rejected' ? 'bg-red-600' :
-                        'bg-red-500'
+                        'bg-amber-500 text-black'
                       }
                     >
                       {doc.status === 'in-review' ? 'In Review' : 
-                       doc.status === 'pending' ? 'Rejected - Contact Faculty' :
+                       doc.status === 'pending' ? 'Pending' :
                        doc.status.charAt(0).toUpperCase() + doc.status.slice(1)}
                     </Badge>
                   </div>

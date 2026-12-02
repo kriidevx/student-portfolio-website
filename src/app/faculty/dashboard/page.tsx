@@ -204,19 +204,21 @@ export default function FacultyDashboard() {
       console.log('Faculty dashboard raw data:', data?.[0]);
       console.log('User map:', userMap);
 
-      // Try to get rejection records, but don't fail if table doesn't exist
+      // A document is rejected only after faculty records a rejection.
+      // New uploads have no rejection row, so they stay pending.
       let rejectedDocIds = new Set<string>();
-      try {
-        const { data: rejections } = await supabase
+      const docIds = data?.map(doc => doc.id) || [];
+      if (docIds.length > 0) {
+        const { data: rejections, error: rejectionError } = await supabase
           .from('document_rejections')
           .select('document_id')
-          .eq('document_id', data?.map(doc => doc.id) || []);
-        
-        rejectedDocIds = new Set(rejections?.map(r => r.document_id) || []);
-      } catch (rejectionError) {
-        console.log('Rejection table not found, using simple status logic');
-        // If table doesn't exist, use a simpler approach
-        // For now, treat all non-public as pending
+          .in('document_id', docIds);
+
+        if (rejectionError) {
+          console.log('Could not load rejections, treating unverified documents as pending:', rejectionError.message);
+        } else {
+          rejectedDocIds = new Set(rejections?.map(r => r.document_id) || []);
+        }
       }
 
       const transformedRequests: VerificationRequest[] = data?.map(doc => {
@@ -347,11 +349,11 @@ export default function FacultyDashboard() {
                       <Badge className={
                         request.status === 'approved' ? 'bg-green-600' :
                         request.status === 'rejected' ? 'bg-red-600' :
-                        'bg-red-500'
+                        'bg-amber-500 text-black'
                       }>
                         {request.status === 'approved' ? 'Approved' :
                          request.status === 'rejected' ? 'Rejected' :
-                         'Rejected - Contact Faculty'}
+                         'Pending'}
                       </Badge>
                       <Badge variant="outline" className="border-blue-500 text-blue-400">
                         {request.document_category}

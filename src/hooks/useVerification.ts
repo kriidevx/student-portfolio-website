@@ -90,13 +90,18 @@ export function useVerification() {
         let rejectedDocIds = new Set<string>();
         let rejectionData: any[] = [];
         try {
-          const { data: rejections } = await supabase
-            .from('document_rejections')
-            .select('document_id, rejection_reason')
-            .eq('document_id', data?.map(doc => doc.id) || []);
-          
-          rejectedDocIds = new Set(rejections?.map((r: any) => r.document_id) || []);
-          rejectionData = rejections || [];
+          const docIds = data?.map(doc => doc.id) || [];
+          if (docIds.length > 0) {
+            const { data: rejections, error: rejectionError } = await supabase
+              .from('document_rejections')
+              .select('document_id, rejection_reason')
+              .in('document_id', docIds);
+
+            if (!rejectionError && rejections) {
+              rejectedDocIds = new Set(rejections.map((r: any) => r.document_id));
+              rejectionData = rejections;
+            }
+          }
         } catch (rejectionError) {
           console.log('Rejection table not found, using simple status logic');
         }
@@ -193,8 +198,24 @@ export function useVerification() {
 
           const { data } = await query;
 
+          let rejectedDocIds = new Set<string>();
+          let rejectionData: any[] = [];
+          const docIds = data?.map(doc => doc.id) || [];
+          if (docIds.length > 0) {
+            const { data: rejections, error: rejectionError } = await supabase
+              .from('document_rejections')
+              .select('document_id, rejection_reason')
+              .in('document_id', docIds);
+
+            if (!rejectionError && rejections) {
+              rejectedDocIds = new Set(rejections.map((r: any) => r.document_id));
+              rejectionData = rejections;
+            }
+          }
+
           const transformedData: VerificationDocument[] = data?.map(doc => {
             const profile = Array.isArray(doc.profiles) ? doc.profiles[0] : doc.profiles;
+            const isRejected = rejectedDocIds.has(doc.id);
             return {
               id: doc.id,
               studentName: profile?.first_name && profile?.last_name 
@@ -207,7 +228,10 @@ export function useVerification() {
               documentName: doc.title,
               documentType: doc.category,
               uploadedAt: doc.created_at,
-              status: doc.is_public ? 'verified' : 'pending',
+              status: doc.is_public ? 'verified' : (isRejected ? 'rejected' : 'pending'),
+              rejectionReason: isRejected
+                ? rejectionData.find((r: any) => r.document_id === doc.id)?.rejection_reason
+                : undefined,
               userId: doc.user_id,
               file_url: doc.file_url,
               storage_path: doc.storage_path
