@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { FileText, Download, CheckCircle, XCircle, Calendar, User, LogOut } from 'lucide-react'
+import { FileText, Download, CheckCircle, Calendar, User, LogOut, Search, X } from 'lucide-react'
 import { VerifyModal } from '@/components/verification/VerifyModal'
 import { getUserInfo, formatUserInfo } from '@/lib/userUtils'
 import { useRouter } from 'next/navigation'
@@ -27,6 +27,7 @@ interface VerificationRequest {
 
 export default function FacultyDashboard() {
   const [requests, setRequests] = useState<VerificationRequest[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [selectedDocument, setSelectedDocument] = useState<VerificationRequest | null>(null);
   const [showVerifyModal, setShowVerifyModal] = useState(false);
@@ -246,6 +247,21 @@ export default function FacultyDashboard() {
     }
   };
 
+  const query = searchQuery.trim().toLowerCase();
+  const compactQuery = query.replace(/\s+/g, '');
+  const filteredRequests = compactQuery
+    ? requests.filter((request) => {
+        const name = request.user_name.toLowerCase();
+        const email = request.user_email.toLowerCase();
+        const collegeId = email.split('@')[0] || '';
+        return (
+          name.includes(query) ||
+          email.includes(compactQuery) ||
+          collegeId.includes(compactQuery)
+        );
+      })
+    : requests;
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-900 text-white p-8">
@@ -277,15 +293,49 @@ export default function FacultyDashboard() {
           </div>
         </div>
 
+        <div className="relative mb-6 max-w-xl">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search by student name or college email"
+            aria-label="Search verification requests by student name or college email"
+            className="w-full h-11 pl-10 pr-10 bg-gray-800 border border-gray-700 rounded-lg text-white placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
+              aria-label="Clear search"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        {searchQuery.trim() && requests.length > 0 && (
+          <p className="text-sm text-gray-400 mb-4">
+            Showing {filteredRequests.length} of {requests.length} request{requests.length === 1 ? '' : 's'}
+          </p>
+        )}
+
         {requests.length === 0 ? (
           <div className="text-center py-12">
             <FileText className="w-16 h-16 mx-auto text-gray-600 mb-4" />
             <h3 className="text-xl font-semibold mb-2">No verification requests found</h3>
             <p className="text-gray-400">There are no documents pending verification.</p>
           </div>
+        ) : filteredRequests.length === 0 ? (
+          <div className="text-center py-12">
+            <Search className="w-16 h-16 mx-auto text-gray-600 mb-4" />
+            <h3 className="text-xl font-semibold mb-2">No matching requests</h3>
+            <p className="text-gray-400">No students match “{searchQuery.trim()}”. Try another name or college email.</p>
+          </div>
         ) : (
           <div className="space-y-4">
-            {requests.map((request) => (
+            {filteredRequests.map((request) => (
               <Card key={request.id} className="bg-gray-800 border-gray-700">
                 <CardHeader>
                   <div className="flex items-center justify-between">
@@ -311,7 +361,9 @@ export default function FacultyDashboard() {
                   <CardDescription>
                     <div className="flex items-center gap-2 text-sm">
                       <User className="w-4 h-4" />
-                      {request.user_name} ({request.user_email})
+                      <span>
+                        {request.user_name} ({request.user_email})
+                      </span>
                     </div>
                     <div className="flex items-center gap-2 text-sm mt-1">
                       <Calendar className="w-4 h-4" />
